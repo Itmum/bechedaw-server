@@ -1,4 +1,5 @@
 import { ObjectId } from "mongodb";
+import { getCategoryByIdFromDB } from "../category/model.js";
 import {
   createListingInDB,
   getAllListingsFromDB,
@@ -6,6 +7,8 @@ import {
   getListingsFromDB,
   updatePendingListingInDB,
 } from "./model.js";
+
+const conditions = ["new", "like-new", "used", "refurbished"];
 
 // Example: /listings?search=iphone&category=THE_CATEGORY_ID
 export async function getListings(req, res) {
@@ -41,6 +44,8 @@ export async function createListing(req, res) {
   const title = String(req.body?.title || "").trim();
   const location = String(req.body?.location || "").trim();
   const description = String(req.body?.description || "").trim();
+  const condition = req.body?.condition;
+  const categoryId = req.body?.categoryId;
   const price = Number(req.body?.price); // the form sends text, we save a number
 
   if (!title || !location || !description) {
@@ -50,11 +55,20 @@ export async function createListing(req, res) {
     return res.status(400).json({ message: "The price must be from 100 to 999,999 BDT" });
   }
 
+  if (!conditions.includes(condition)) {
+    return res.status(400).json({ message: "Please choose a condition" });
+  }
+  if (!ObjectId.isValid(categoryId) || !(await getCategoryByIdFromDB(categoryId))) {
+    return res.status(400).json({ message: "Please choose a category" });
+  }
+
   const result = await createListingInDB({
     title,
     price,
     location,
     description,
+    condition,
+    categoryId: new ObjectId(categoryId),
     images: [],
     sellerId: req.user._id, // from the login token, so nobody can add a product for another seller
     status: "pending", // the admin must approve it first
