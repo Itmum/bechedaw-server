@@ -31,3 +31,10 @@ export function createListingInDB(listing) {
 export function getAllListingsFromDB() {
   return getDB().collection("listings").find().sort({ createdAt: -1 }).toArray();
 }
+
+// Changes the status, but only if the product is still waiting
+export function updatePendingListingInDB(id, status) {
+  return getDB()
+    .collection("listings")
+    .updateOne({ _id: new ObjectId(id), status: "pending" }, { $set: { status, updatedAt: new Date() } });
+}

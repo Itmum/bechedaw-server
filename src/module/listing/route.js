@@ -2,7 +2,7 @@ import express from "express";
 import { verifyAdmin } from "../../middleware/verifyAdmin.js";
 import { verifySeller } from "../../middleware/verifySeller.js";
 import { verifyToken } from "../../middleware/verifyToken.js";
-import { createListing, getAllListings, getListingById, getListings } from "./controller.js";
+import { createListing, getAllListings, getListingById, getListings, updateListingStatus } from "./controller.js";
 
 const router = express.Router();
 
@@ -10,5 +10,6 @@ router.get("/", getListings);
 router.get("/admin", verifyToken, verifyAdmin, getAllListings); // must be above "/:id"
 router.get("/:id", getListingById);
 router.post("/", verifyToken, verifySeller, createListing);
+router.patch("/:id/status", verifyToken, verifyAdmin, updateListingStatus);
 
 export default router;

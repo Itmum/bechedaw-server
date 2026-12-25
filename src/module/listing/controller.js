@@ -1,5 +1,11 @@
 import { ObjectId } from "mongodb";
-import { createListingInDB, getAllListingsFromDB, getListingByIdFromDB, getListingsFromDB } from "./model.js";
+import {
+  createListingInDB,
+  getAllListingsFromDB,
+  getListingByIdFromDB,
+  getListingsFromDB,
+  updatePendingListingInDB,
+} from "./model.js";
 
 // Example: /listings?search=iphone&category=THE_CATEGORY_ID
 export async function getListings(req, res) {
@@ -64,4 +70,24 @@ export async function createListing(req, res) {
 export async function getAllListings(req, res) {
   const listings = await getAllListingsFromDB();
   res.json(listings);
+}
+
+// The admin approves ("active") or rejects ("rejected") a product
+export async function updateListingStatus(req, res) {
+  const { id } = req.params;
+  const status = req.body?.status;
+
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "This listing id is not correct" });
+  }
+  if (status !== "active" && status !== "rejected") {
+    return res.status(400).json({ message: "The status must be active or rejected" });
+  }
+
+  const result = await updatePendingListingInDB(id, status);
+  if (result.matchedCount === 0) {
+    return res.status(404).json({ message: "This product is not waiting for approval" });
+  }
+
+  res.json({ message: status === "active" ? "Product approved" : "Product rejected" });
 }
