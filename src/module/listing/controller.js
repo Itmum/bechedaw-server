@@ -44,6 +44,7 @@ export async function createListing(req, res) {
   const title = String(req.body?.title || "").trim();
   const location = String(req.body?.location || "").trim();
   const description = String(req.body?.description || "").trim();
+  const image = String(req.body?.image || "");
   const condition = req.body?.condition;
   const categoryId = req.body?.categoryId;
   const price = Number(req.body?.price); // the form sends text, we save a number
@@ -55,6 +56,10 @@ export async function createListing(req, res) {
     return res.status(400).json({ message: "The price must be from 100 to 999,999 BDT" });
   }
 
+  // Our upload always gives a link from ImgBB
+  if (!image.startsWith("https://i.ibb.co/")) {
+    return res.status(400).json({ message: "Please add a photo" });
+  }
   if (!conditions.includes(condition)) {
     return res.status(400).json({ message: "Please choose a condition" });
   }
@@ -69,7 +74,7 @@ export async function createListing(req, res) {
     description,
     condition,
     categoryId: new ObjectId(categoryId),
-    images: [],
+    images: [image],
     sellerId: req.user._id, // from the login token, so nobody can add a product for another seller
     status: "pending", // the admin must approve it first
     isFeatured: false,
