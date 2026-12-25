@@ -1,3 +1,4 @@
+import { ObjectId } from "mongodb";
 import { getDB } from "../../config/db.js";
 
 export function createOrderInDB(order) {
@@ -15,4 +16,11 @@ export function updateOrderInDB(id, changes) {
   return getDB()
     .collection("orders")
     .updateOne({ _id: id }, { $set: { ...changes, updatedAt: new Date() } });
+}
+
+// One order, only if this person is the buyer
+export function getMyOrderFromDB(id, buyerId) {
+  return getDB()
+    .collection("orders")
+    .findOne({ _id: new ObjectId(id), buyerId });
 }
