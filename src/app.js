@@ -3,6 +3,7 @@ import express from "express";
 import { databaseMiddleware } from "./middleware/databaseMiddleware.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import categoryRoutes from "./module/category/route.js";
+import listingRoutes from "./module/listing/route.js";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.get("/", (req, res) => {
 app.use(databaseMiddleware);
 
 app.use("/categories", categoryRoutes);
+app.use("/listings", listingRoutes);
 
 // These two must stay at the end, after all routes
 app.use(notFound);
