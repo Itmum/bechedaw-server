@@ -1,8 +1,10 @@
 import { ObjectId } from "mongodb";
 import { getListingByIdFromDB, getListingsFromDB } from "./model.js";
 
+// Example: /listings?search=iphone
 export async function getListings(req, res) {
-  const listings = await getListingsFromDB();
+  const search = String(req.query.search || "").trim();
+  const listings = await getListingsFromDB(search);
   res.json(listings);
 }
 

@@ -2,8 +2,16 @@ import { ObjectId } from "mongodb";
 import { getDB } from "../../config/db.js";
 
 // Only the active listings, newest first
-export function getListingsFromDB() {
-  return getDB().collection("listings").find({ status: "active" }).sort({ createdAt: -1 }).toArray();
+export function getListingsFromDB(search) {
+  const query = { status: "active" };
+
+  if (search) {
+    // RegExp.escape makes signs like ( or * normal text. "i" means big and small letters are the same.
+    const words = { $regex: RegExp.escape(search), $options: "i" };
+    query.$or = [{ title: words }, { description: words }]; // in the title OR in the description
+  }
+
+  return getDB().collection("listings").find(query).sort({ createdAt: -1 }).toArray();
 }
 
 // One listing. It must be active, so nobody can see a listing that is still waiting for the admin.
