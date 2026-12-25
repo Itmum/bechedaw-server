@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { createListingInDB, getListingByIdFromDB, getListingsFromDB } from "./model.js";
+import { createListingInDB, getAllListingsFromDB, getListingByIdFromDB, getListingsFromDB } from "./model.js";
 
 // Example: /listings?search=iphone&category=THE_CATEGORY_ID
 export async function getListings(req, res) {
@@ -59,4 +59,9 @@ export async function createListing(req, res) {
   });
 
   res.status(201).json({ id: result.insertedId }); // 201 means "created"
+}
+
+export async function getAllListings(req, res) {
+  const listings = await getAllListingsFromDB();
+  res.json(listings);
 }

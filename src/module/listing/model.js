@@ -26,3 +26,8 @@ export function getListingByIdFromDB(id) {
 export function createListingInDB(listing) {
   return getDB().collection("listings").insertOne(listing);
 }
+
+// All listings with every status, for the admin
+export function getAllListingsFromDB() {
+  return getDB().collection("listings").find().sort({ createdAt: -1 }).toArray();
+}
