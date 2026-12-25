@@ -34,3 +34,10 @@ export function getBuyerOrdersFromDB(buyerId) {
 export function getSellerOrdersFromDB(sellerId) {
   return getDB().collection("orders").find({ sellerId, paymentStatus: "paid" }).sort({ createdAt: -1 }).toArray();
 }
+
+// Changes the status only if every part of the filter is right
+export function changeOrderStatusInDB(filter, status) {
+  return getDB()
+    .collection("orders")
+    .updateOne(filter, { $set: { status, updatedAt: new Date() } });
+}

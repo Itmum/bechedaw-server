@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { getListingByIdFromDB } from "../listing/model.js";
 import {
+  changeOrderStatusInDB,
   createOrderInDB,
   getBuyerOrdersFromDB,
   getSellerOrdersFromDB,
@@ -69,4 +70,32 @@ export async function getMyOrders(req, res) {
 export async function getMySales(req, res) {
   const orders = await getSellerOrdersFromDB(req.user._id);
   res.json(orders);
+}
+
+// The seller changes confirmed to shipped. Then the buyer changes shipped to delivered.
+export async function updateOrderStatus(req, res) {
+  const { id } = req.params;
+  const status = req.body?.status;
+
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "This order id is not correct" });
+  }
+
+  const filter = { _id: new ObjectId(id) };
+  if (status === "shipped") {
+    filter.sellerId = req.user._id;
+    filter.status = "confirmed";
+  } else if (status === "delivered") {
+    filter.buyerId = req.user._id;
+    filter.status = "shipped";
+  } else {
+    return res.status(400).json({ message: "The status must be shipped or delivered" });
+  }
+
+  const result = await changeOrderStatusInDB(filter, status);
+  if (result.matchedCount === 0) {
+    return res.status(400).json({ message: "You cannot change this order now" });
+  }
+
+  res.json({ message: `Order is ${status}` });
 }
