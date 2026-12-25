@@ -2,13 +2,17 @@ import { ObjectId } from "mongodb";
 import { getDB } from "../../config/db.js";
 
 // Only the active listings, newest first
-export function getListingsFromDB(search) {
+export function getListingsFromDB(search, categoryId) {
   const query = { status: "active" };
 
   if (search) {
     // RegExp.escape makes signs like ( or * normal text. "i" means big and small letters are the same.
     const words = { $regex: RegExp.escape(search), $options: "i" };
     query.$or = [{ title: words }, { description: words }]; // in the title OR in the description
+  }
+
+  if (categoryId) {
+    query.categoryId = new ObjectId(categoryId);
   }
 
   return getDB().collection("listings").find(query).sort({ createdAt: -1 }).toArray();

@@ -1,10 +1,16 @@
 import { ObjectId } from "mongodb";
 import { getListingByIdFromDB, getListingsFromDB } from "./model.js";
 
-// Example: /listings?search=iphone
+// Example: /listings?search=iphone&category=THE_CATEGORY_ID
 export async function getListings(req, res) {
   const search = String(req.query.search || "").trim();
-  const listings = await getListingsFromDB(search);
+  const { category } = req.query;
+
+  if (category && !ObjectId.isValid(category)) {
+    return res.status(400).json({ message: "This category id is not correct" });
+  }
+
+  const listings = await getListingsFromDB(search, category);
   res.json(listings);
 }
 
