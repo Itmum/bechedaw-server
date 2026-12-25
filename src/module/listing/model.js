@@ -38,3 +38,14 @@ export function updatePendingListingInDB(id, status) {
     .collection("listings")
     .updateOne({ _id: new ObjectId(id), status: "pending" }, { $set: { status, updatedAt: new Date() } });
 }
+
+// Marks the product as sold. Gives back false if another order already has it.
+export async function sellListingInDB(id, orderId) {
+  const result = await getDB()
+    .collection("listings")
+    .updateOne(
+      { _id: id, $or: [{ status: "active" }, { soldOrderId: orderId }] },
+      { $set: { status: "sold", soldOrderId: orderId, updatedAt: new Date() } },
+    );
+  return result.matchedCount === 1;
+}
