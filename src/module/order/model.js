@@ -29,3 +29,8 @@ export function getMyOrderFromDB(id, buyerId) {
 export function getBuyerOrdersFromDB(buyerId) {
   return getDB().collection("orders").find({ buyerId }).sort({ createdAt: -1 }).toArray();
 }
+
+// The paid orders of one seller, newest first
+export function getSellerOrdersFromDB(sellerId) {
+  return getDB().collection("orders").find({ sellerId, paymentStatus: "paid" }).sort({ createdAt: -1 }).toArray();
+}
