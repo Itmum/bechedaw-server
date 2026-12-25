@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import { databaseMiddleware } from "./middleware/databaseMiddleware.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
+import categoryRoutes from "./module/category/route.js";
 
 const app = express();
 
@@ -14,6 +15,8 @@ app.get("/", (req, res) => {
 
 // Every route below this line needs the database
 app.use(databaseMiddleware);
+
+app.use("/categories", categoryRoutes);
 
 // These two must stay at the end, after all routes
 app.use(notFound);
