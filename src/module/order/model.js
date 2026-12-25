@@ -24,3 +24,8 @@ export function getMyOrderFromDB(id, buyerId) {
     .collection("orders")
     .findOne({ _id: new ObjectId(id), buyerId });
 }
+
+// All orders of one buyer, newest first
+export function getBuyerOrdersFromDB(buyerId) {
+  return getDB().collection("orders").find({ buyerId }).sort({ createdAt: -1 }).toArray();
+}

@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
 import { getListingByIdFromDB } from "../listing/model.js";
-import { createOrderInDB, getUnpaidOrderFromDB, updateOrderInDB } from "./model.js";
+import { createOrderInDB, getBuyerOrdersFromDB, getUnpaidOrderFromDB, updateOrderInDB } from "./model.js";
 
 // The buyer sends the id of the product and the address
 export async function createOrder(req, res) {
@@ -53,4 +53,9 @@ export async function createOrder(req, res) {
   });
 
   res.status(201).json({ id: result.insertedId });
+}
+
+export async function getMyOrders(req, res) {
+  const orders = await getBuyerOrdersFromDB(req.user._id);
+  res.json(orders);
 }
