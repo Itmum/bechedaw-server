@@ -1,0 +1,17 @@
+import cors from "cors";
+import express from "express";
+import { databaseMiddleware } from "./middleware/databaseMiddleware.js";
+
+const app = express();
+
+app.use(cors({ origin: process.env.CLIENT_URL })); // only our website can use this server from a browser
+app.use(express.json()); // lets us read JSON data that the website sends
+
+app.get("/", (req, res) => {
+  res.send("Bechedaw server is running");
+});
+
+// Every route below this line needs the database
+app.use(databaseMiddleware);
+
+export default app;
