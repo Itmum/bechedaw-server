@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { getListingByIdFromDB, getListingsFromDB } from "./model.js";
+import { createListingInDB, getListingByIdFromDB, getListingsFromDB } from "./model.js";
 
 // Example: /listings?search=iphone&category=THE_CATEGORY_ID
 export async function getListings(req, res) {
@@ -28,4 +28,35 @@ export async function getListingById(req, res) {
   }
 
   res.json(listing);
+}
+
+export async function createListing(req, res) {
+  // We take only the fields we know. Everything else is ignored.
+  const title = String(req.body?.title || "").trim();
+  const location = String(req.body?.location || "").trim();
+  const description = String(req.body?.description || "").trim();
+  const price = Number(req.body?.price); // the form sends text, we save a number
+
+  if (!title || !location || !description) {
+    return res.status(400).json({ message: "Please fill in all fields" });
+  }
+  if (!Number.isInteger(price) || price < 100 || price > 999999) {
+    return res.status(400).json({ message: "The price must be from 100 to 999,999 BDT" });
+  }
+
+  const result = await createListingInDB({
+    title,
+    price,
+    location,
+    description,
+    images: [],
+    sellerId: req.user._id, // from the login token, so nobody can add a product for another seller
+    status: "pending", // the admin must approve it first
+    isFeatured: false,
+    views: 0,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+
+  res.status(201).json({ id: result.insertedId }); // 201 means "created"
 }

@@ -22,3 +22,7 @@ export function getListingsFromDB(search, categoryId) {
 export function getListingByIdFromDB(id) {
   return getDB().collection("listings").findOne({ _id: new ObjectId(id), status: "active" });
 }
+
+export function createListingInDB(listing) {
+  return getDB().collection("listings").insertOne(listing);
+}
