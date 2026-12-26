@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
 import { getMyOrderFromDB, updateOrderInDB } from "../order/model.js";
-import { createReviewInDB } from "./model.js";
+import { createReviewInDB, getSellerReviewsFromDB } from "./model.js";
 
 export async function createReview(req, res) {
   const orderId = req.body?.orderId;
@@ -37,4 +37,14 @@ export async function createReview(req, res) {
     return res.status(400).json({ message: "You already reviewed this order" });
   }
   res.status(201).json({ message: "Thank you for your review" });
+}
+
+export async function getSellerReviews(req, res) {
+  const { sellerId } = req.params;
+  if (!ObjectId.isValid(sellerId)) {
+    return res.status(400).json({ message: "This seller id is not correct" });
+  }
+
+  const reviews = await getSellerReviewsFromDB(new ObjectId(sellerId));
+  res.json(reviews);
 }
