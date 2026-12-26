@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { getAllUsersFromDB, updatePendingSellerInDB } from "./model.js";
+import { blockUserInDB, getAllUsersFromDB, updatePendingSellerInDB } from "./model.js";
 
 // verifyToken already found the user, so we only send it back
 export function getMe(req, res) {
@@ -30,4 +30,21 @@ export async function updateSellerStatus(req, res) {
   }
 
   res.json({ message: `Seller ${status}` });
+}
+
+// isBanned true blocks the user, false lets the user come back
+export async function blockUser(req, res) {
+  const { id } = req.params;
+  const isBanned = req.body?.isBanned;
+
+  if (!ObjectId.isValid(id) || typeof isBanned !== "boolean") {
+    return res.status(400).json({ message: "Please send a correct user id and isBanned" });
+  }
+
+  const result = await blockUserInDB(id, isBanned);
+  if (result.matchedCount === 0) {
+    return res.status(404).json({ message: "You cannot block this user" });
+  }
+
+  res.json({ message: isBanned ? "User blocked" : "User can log in again" });
 }

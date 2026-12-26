@@ -24,3 +24,10 @@ export function updatePendingSellerInDB(id, sellerStatus) {
       { $set: { sellerStatus, updatedAt: new Date() } },
     );
 }
+
+// An admin can never be blocked
+export function blockUserInDB(id, isBanned) {
+  return getDB()
+    .collection("users")
+    .updateOne({ _id: new ObjectId(id), role: { $ne: "admin" } }, { $set: { isBanned, updatedAt: new Date() } });
+}
