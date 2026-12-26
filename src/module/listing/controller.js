@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 import { getCategoryByIdFromDB } from "../category/model.js";
 import {
   createListingInDB,
+  deleteListingFromDB,
   getAllListingsFromDB,
   getListingByIdFromDB,
   getListingsFromDB,
@@ -115,4 +116,18 @@ export async function updateListingStatus(req, res) {
 export async function getMyListings(req, res) {
   const listings = await getSellerListingsFromDB(req.user._id);
   res.json(listings);
+}
+
+export async function deleteListing(req, res) {
+  const { id } = req.params;
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "This listing id is not correct" });
+  }
+
+  const result = await deleteListingFromDB(id, req.user._id);
+  if (result.deletedCount === 0) {
+    return res.status(404).json({ message: "You cannot delete this product" });
+  }
+
+  res.json({ message: "Product deleted" });
 }

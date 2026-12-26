@@ -54,3 +54,10 @@ export async function sellListingInDB(id, orderId) {
 export function getSellerListingsFromDB(sellerId) {
   return getDB().collection("listings").find({ sellerId }).sort({ createdAt: -1 }).toArray();
 }
+
+// A sold product stays, because the order needs it
+export function deleteListingFromDB(id, sellerId) {
+  return getDB()
+    .collection("listings")
+    .deleteOne({ _id: new ObjectId(id), sellerId, status: { $ne: "sold" } });
+}

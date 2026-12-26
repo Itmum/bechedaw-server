@@ -4,6 +4,7 @@ import { verifySeller } from "../../middleware/verifySeller.js";
 import { verifyToken } from "../../middleware/verifyToken.js";
 import {
   createListing,
+  deleteListing,
   getAllListings,
   getListingById,
   getListings,
@@ -19,5 +20,6 @@ router.get("/my", verifyToken, verifySeller, getMyListings);
 router.get("/:id", getListingById);
 router.post("/", verifyToken, verifySeller, createListing);
 router.patch("/:id/status", verifyToken, verifyAdmin, updateListingStatus);
+router.delete("/:id", verifyToken, verifySeller, deleteListing);
 
 export default router;
