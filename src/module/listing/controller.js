@@ -5,6 +5,7 @@ import {
   getAllListingsFromDB,
   getListingByIdFromDB,
   getListingsFromDB,
+  getSellerListingsFromDB,
   updatePendingListingInDB,
 } from "./model.js";
 
@@ -109,4 +110,9 @@ export async function updateListingStatus(req, res) {
   }
 
   res.json({ message: status === "active" ? "Product approved" : "Product rejected" });
+}
+
+export async function getMyListings(req, res) {
+  const listings = await getSellerListingsFromDB(req.user._id);
+  res.json(listings);
 }

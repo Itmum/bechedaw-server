@@ -49,3 +49,8 @@ export async function sellListingInDB(id, orderId) {
     );
   return result.matchedCount === 1;
 }
+
+// All products of one seller, with every status
+export function getSellerListingsFromDB(sellerId) {
+  return getDB().collection("listings").find({ sellerId }).sort({ createdAt: -1 }).toArray();
+}
