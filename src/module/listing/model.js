@@ -61,3 +61,13 @@ export function deleteListingFromDB(id, sellerId) {
     .collection("listings")
     .deleteOne({ _id: new ObjectId(id), sellerId, status: { $ne: "sold" } });
 }
+
+// The filter has the seller id, so a seller can change only their own products
+export function updateListingInDB(id, sellerId, changes) {
+  return getDB()
+    .collection("listings")
+    .updateOne(
+      { _id: new ObjectId(id), sellerId, status: { $ne: "sold" } },
+      { $set: { ...changes, updatedAt: new Date() } },
+    );
+}

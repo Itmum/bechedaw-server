@@ -9,6 +9,7 @@ import {
   getListingById,
   getListings,
   getMyListings,
+  updateListing,
   updateListingStatus,
 } from "./controller.js";
 
@@ -20,6 +21,7 @@ router.get("/my", verifyToken, verifySeller, getMyListings);
 router.get("/:id", getListingById);
 router.post("/", verifyToken, verifySeller, createListing);
 router.patch("/:id/status", verifyToken, verifyAdmin, updateListingStatus);
+router.patch("/:id", verifyToken, verifySeller, updateListing);
 router.delete("/:id", verifyToken, verifySeller, deleteListing);
 
 export default router;
